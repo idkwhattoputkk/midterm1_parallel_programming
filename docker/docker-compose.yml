@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  mpi-master:
+    build: .
+    hostname: mpi-master
+    volumes:
+      - ../images:/app/images
+      - ../results:/app/results
+    environment:
+      - OMPI_COMM_WORLD_RANK=0
+      - OMPI_COMM_WORLD_SIZE=4
+    command: mpirun --allow-run-as-root -np 4 -hostfile hostfile ./mpi_filterer images/lena.ppm output_mpi.ppm
+    networks:
+      - mpi-network
+
+  mpi-worker1:
+    build: .
+    hostname: mpi-worker1
+    volumes:
+      - ../images:/app/images
+      - ../results:/app/results
+    environment:
+      - OMPI_COMM_WORLD_RANK=1
+      - OMPI_COMM_WORLD_SIZE=4
+    command: mpirun --allow-run-as-root -np 4 -hostfile hostfile ./mpi_filterer images/lena.ppm output_mpi.ppm
+    networks:
+      - mpi-network
+
+  mpi-worker2:
+    build: .
+    hostname: mpi-worker2
+    volumes:
+      - ../images:/app/images
+      - ../results:/app/results
+    environment:
+      - OMPI_COMM_WORLD_RANK=2
+      - OMPI_COMM_WORLD_SIZE=4
+    command: mpirun --allow-run-as-root -np 4 -hostfile hostfile ./mpi_filterer images/lena.ppm output_mpi.ppm
+    networks:
+      - mpi-network
+
+  mpi-worker3:
+    build: .
+    hostname: mpi-worker3
+    volumes:
+      - ../images:/app/images
+      - ../results:/app/results
+    environment:
+      - OMPI_COMM_WORLD_RANK=3
+      - OMPI_COMM_WORLD_SIZE=4
+    command: mpirun --allow-run-as-root -np 4 -hostfile hostfile ./mpi_filterer images/lena.ppm output_mpm.ppm
+    networks:
+      - mpi-network
+
+networks:
+  mpi-network:
+    driver: bridge
